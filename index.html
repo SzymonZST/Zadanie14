@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zadanie 14</title>
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 4px 8px;
+            margin-right: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h2> Lista studentów (DataTables)</h2>
+
+<table id="studentsTable" class="display" style="width:100%">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Imię</th>
+            <th>Nazwisko</th>
+            <th>Wiek</th>
+            <th>Email</th>
+            <th>Kierunek</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+</table>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
+
+<script>
+  
+    const studentsData = [
+        {
+            id: 1,
+            firstName: "Jan",
+            lastName: "Kowalski",
+            age: 21,
+            email: "jan.kowalski@gmail.pl",
+            field: "Informatyka"
+        },
+        {
+            id: 2,
+            firstName: "Anna",
+            lastName: "Nowak",
+            age: 23,
+            email: "anna.nowak@gmail.pl",
+            field: "Ekonomia"
+        },
+        {
+            id: 3,
+            firstName: "Piotr",
+            lastName: "Kowalczyk",
+            age: 20,
+            email: "piotr.k@gmail.pl",
+            field: "Matematyka"
+        },
+        {
+            id: 4,
+            firstName: "Mikołaj",
+            lastName: "Trzebieniak",
+            age: 22,
+            email: "m.trz@gmail.pl",
+            field: "Ekonomia"
+        }
+    ];
+
+  
+    $(document).ready(function () {
+
+        const table = $('#studentsTable').DataTable({
+            data: studentsData,
+            columns: [
+                { data: 'id' },
+                { data: 'firstName' },
+                { data: 'lastName' },
+                { data: 'age' },
+                { data: 'email' },
+                { data: 'field' },
+                {
+                    data: null,
+                    orderable: false,
+                    render: function () {
+                        return `
+                            <button class="edit-btn">Edytuj</button>
+                            <button class="delete-btn">Usuń</button>
+                        `;
+                    }
+                }
+            ],
+
+          
+            paging: true,
+            searching: true,
+            ordering: true,
+            lengthMenu: [10, 25, 50],
+            dom: 'Bfltip',
+
+           
+            buttons: [
+                'csvHtml5',
+                'pdfHtml5'
+            ],
+
+            language: {
+                url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pl.json"
+            }
+        });
+
+        
+        $('#studentsTable tbody').on('click', '.delete-btn', function () {
+            table.row($(this).parents('tr')).remove().draw();
+        });
+
+        
+        $('#studentsTable tbody').on('click', '.edit-btn', function () {
+            const row = table.row($(this).parents('tr'));
+            const data = row.data();
+
+            const newAge = prompt("Podaj nowy wiek:", data.age);
+            if (newAge !== null && !isNaN(newAge)) {
+                data.age = newAge;
+                row.data(data).draw();
+            }
+        });
+
+    });
+</script>
+
+</body>
+</html>
